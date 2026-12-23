@@ -1,163 +1,172 @@
-﻿# Channel_estimation_using_Deep_Neural_Network_Communication_System
-# 🚀 OTFS Channel Estimation using Deep Neural Networks
 
-## 📌 Overview
-This project focuses on **channel estimation in OTFS (Orthogonal Time Frequency Space) systems** using a **model-driven Deep Neural Network (DNN)** approach.
+# Deep Learning-Based Channel Estimation for OTFS Systems
 
-We reproduce and extend the work from the paper:
+### A Model-Driven Deep Learning Framework Combining Orthogonal Matching Pursuit and Deep Neural Networks for Wireless Channel Estimation
 
-> *“A Novel Channel Estimation Method Based on Deep Neural Network for OTFS Systems”* (IEEE CISP-BMEI 2022)
-
-The key idea is to combine:
-- **OMP (Orthogonal Matching Pursuit)** → for sparse channel estimation  
-- **DNN (Deep Neural Network)** → for refining estimation errors  
+**Institution:** Indian Institute of Technology Jodhpur  
+**Department:** Electrical Engineering  
+**Research Mentor:** Dr. Suraj Srivastava  
+**Duration:** January 2026 – April 2026
 
 ---
 
-## 🎯 Problem Statement
-Wireless channels in high-mobility scenarios (like vehicles, UAVs, railways) suffer from:
-- Multipath propagation  
-- Doppler shifts  
-- Inter-symbol interference (ISI)  
-- Inter-carrier interference (ICI)  
+## Overview
 
-Traditional methods like **OFDM fail** in such environments due to the assumption of time-invariant channels.
+Orthogonal Time Frequency Space (OTFS) modulation is designed to improve wireless communication reliability in high-mobility environments where conventional OFDM systems face challenges due to Doppler shifts and rapidly varying channel conditions.
 
----
+This project explores a model-driven deep learning approach for OTFS channel estimation by combining:
 
-## 💡 Key Idea
-OTFS transforms the channel into the **Delay-Doppler (DD) domain**, where:
-- Channel becomes **sparse**
-- Channel becomes **almost time-invariant**
+- **Orthogonal Matching Pursuit (OMP):** Recovers the sparse channel representation in the delay-Doppler domain.
+- **Deep Neural Network (DNN):** Refines the preliminary OMP channel estimate by learning its residual estimation errors.
 
-Thus, channel estimation becomes a **sparse recovery problem**.
+The work reproduces and extends an existing DNN-based OTFS channel estimation approach, introducing a residual scaling strategy to further improve estimation performance without additional network training.
 
----
+## Research Objectives
 
-## 🧠 Methodology
+- Investigate sparse channel estimation in the OTFS delay-Doppler domain.
+- Develop a hybrid model-driven OMP-DNN channel estimation framework.
+- Improve channel estimation accuracy through neural network-based residual refinement.
+- Evaluate robustness under different channel conditions and mobility scenarios.
+- Study the effect of residual scaling on Normalized Mean Square Error (NMSE).
 
-### 🔹 Step 1: Sparse Channel Modeling
-- Represent channel in DD domain
-- Only few significant paths exist → sparse structure
+## Proposed Methodology
 
-### 🔹 Step 2: OMP Estimation
-- Use OMP to recover dominant channel paths
-- Provides **rough estimate (H_OMP)**
+The proposed framework consists of two primary estimation stages followed by residual scaling.
 
-### 🔹 Step 3: DNN Refinement
-- Feed OMP output into a 5-layer DNN
-- DNN learns to correct residual errors
-- Output → **refined estimate (H_DNN)**
+### 1. Sparse Channel Estimation using OMP
 
-### 🔹 Final Output
+Orthogonal Matching Pursuit is employed to recover dominant channel paths from the received pilot observations.
+
+- Exploits the sparse structure of the delay-Doppler channel.
+- Identifies significant channel components.
+- Produces an initial channel estimate.
+
+### 2. Deep Neural Network Refinement
+
+A five-layer fully connected Deep Neural Network refines the initial OMP estimate.
+
+**Network Architecture:**
+
+| Layer | Neurons | Activation |
+|---|---:|---|
+| Input | 512 | — |
+| Hidden 1 | 1500 | Tanh |
+| Hidden 2 | 1000 | Tanh |
+| Hidden 3 | 750 | Tanh |
+| Output | 512 | — |
+
+The DNN learns to predict residual estimation errors between the preliminary OMP estimate and the actual channel response.
+
+### 3. Residual Scaling Strategy
+
+An additional residual scaling factor is introduced to control the DNN correction applied to the OMP estimate.
+
+The final channel estimate is expressed as:
+
 \[
-H_{final} = H_{OMP} + \alpha \cdot \hat{\epsilon}_{DNN}
+\hat{H}_{final} = \hat{H}_{OMP} + \alpha \hat{\epsilon}_{DNN}
 \]
 
----
+Where:
 
-## 🌟 Novel Contribution
-We introduce a **Residual Scaling Factor (α)**:
+- `H_OMP`: Initial OMP channel estimate.
+- `ε_DNN`: DNN-predicted residual correction.
+- `α`: Residual scaling factor.
 
-| α Value | Behavior |
-|--------|--------|
-| 0.3 | Under-correction |
-| 0.5 | Moderate improvement |
-| **0.7** | ✅ Best performance |
-| 1.0 | Slight over-correction |
+Different scaling values are evaluated to determine the optimal correction strength.
 
-### 🔥 Insight:
-> Controlling the DNN correction improves stability and performance.
+**Best-performing value: α = 0.7**
 
----
+This strategy improves estimation performance without requiring additional DNN training.
 
-## 📊 Results
+## Experimental Configuration
 
-### ✅ Performance Highlights:
-- **~5 dB NMSE gain** over OMP  
-- Robust under **channel mismatch (~1 dB loss only)**  
-- Works across:
-  - IoV (Internet of Vehicles)
-  - High-Speed Railway
-  - UAV systems  
+| Parameter | Configuration |
+|---|---|
+| Delay-Doppler grid | 4 × 64 |
+| Channel sparsity | 6 paths |
+| Carrier frequency | 2.1 GHz |
+| User velocity | 100 m/s |
+| Subcarrier spacing | 15 kHz |
+| Training realizations | 20,000 |
+| Training epochs | 120 |
+| Batch size | 128 |
+| Learning rate | 3 × 10⁻⁴ |
+| Optimizer | RMSprop |
+| DNN activation | Tanh |
 
-### 📉 Trend:
-- NMSE decreases as SNR increases  
-- DNN consistently outperforms OMP  
+**Implementation:** Python, NumPy and PyTorch.
 
----
+## Results and Performance Analysis
 
-## ⚙️ Simulation Details
+The proposed OMP-DNN framework demonstrates improved channel estimation accuracy compared with standalone OMP.
 
-| Parameter | Value |
-|----------|------|
-| DD Grid | 4 × 64 |
-| Channel Paths | 6 |
-| Speed | 100 m/s |
-| Frequency | 2.1 GHz |
-| Training Samples | 20,000 |
-| Epochs | 120 |
+### Key Findings
 
----
+- Approximately **5 dB NMSE improvement** over OMP at an NMSE of 0.0012.
+- Optimal residual scaling achieved at **α = 0.7**.
+- Approximately 1 dB performance degradation under the evaluated urban-to-suburban channel mismatch.
+- Consistent performance across Internet of Vehicles (IoV), high-speed railway and UAV scenarios.
+- Improved NMSE performance across the evaluated SNR range.
 
-## 🛠️ Implementation Pipeline
+### Residual Scaling Comparison
 
-1. Generate synthetic channel (3GPP model)  
-2. Transmit pilot signal  
-3. Apply OMP → rough estimate  
-4. Pass through DNN → correction  
-5. Apply scaling factor α  
-6. Compute NMSE  
-7. Repeat & average results  
+| Scaling Factor | Observed Behaviour |
+|---|---|
+| α = 0.3 | Under-correction |
+| α = 0.5 | Moderate improvement |
+| **α = 0.7** | **Best performance** |
+| α = 1.0 | Slight over-correction at low SNR |
 
----
+The results demonstrate the importance of balancing model-driven sparse estimation with learned residual refinement.
 
-## 📂 Files in Repository
+## Research Materials
 
-- 📄 Project Report → :contentReference[oaicite:0]{index=0}  
-- 📊 Presentation Slides → :contentReference[oaicite:1]{index=1}  
-- 💻 Implementation Notebook → :contentReference[oaicite:2]{index=2}  
-- 📝 Additional Notes → :contentReference[oaicite:3]{index=3}  
+| Resource | Description |
+|---|---|
+| [Research Paper](A_novel_Channel_Estimation_Method_based_on_Deep_Neural_Network_for_OTFS_system.pdf) | Detailed research methodology and experimental results |
+| [Implementation Notebook](MLC_Project_B23EE1035.ipynb) | Python-based implementation |
+| [Research Presentation](A%20NOVEL%20CHANNEL%20ESTIMATION%20METHOD%20BASED%20ON%20DEEP%20NEURAL%20NETWORK%20FOR%20OTFS%20SYSTEMS%20%282%29.pptx) | Project presentation |
+| [Project Report](B23EE1035.pdf) | Additional project documentation |
 
----
+## Technologies and Tools
 
-## 👥 Contributors
+- **Programming:** Python
+- **Deep Learning:** PyTorch
+- **Numerical Computing:** NumPy
+- **Core Algorithms:** Orthogonal Matching Pursuit, Deep Neural Networks
+- **Research Domain:** OTFS, Wireless Communications, Channel Estimation, Signal Processing
 
-| Name | Contribution |
-|------|-------------|
-| **Anand Kharane** | Model implementation, result reproduction, novelty (α scaling), report writing |
-| Goutham A S | PPT design, result analysis |
+## Contributors
 
+| Contributor | Contribution |
+|---|---|
+| **Anand Kharane** | Model implementation, result reproduction, residual scaling extension and research documentation |
+| Goutham A S | Presentation design and result analysis |
+| Hemant Kumar Mina | Research project |
+| Katta Srijith Rathan | Research project |
+| Keshamoni Adwith | Research project |
 
----
+**Research Mentor:** Dr. Suraj Srivastava  
+**Institution:** Indian Institute of Technology Jodhpur
 
-## 🧠 Key Takeaways
+## Future Scope
 
-- OTFS converts a complex channel into a **simple sparse problem**
-- OMP captures **physics-based structure**
-- DNN corrects **residual errors**
-- Model-driven DL is:
-  - Efficient  
-  - Data-light  
-  - Robust  
+Potential directions for further investigation include:
 
-> ⚡ Best performance comes from **balancing OMP + DNN**, not blindly trusting either.
+- Adaptive or learnable residual scaling.
+- Extension to MIMO-OTFS communication systems.
+- Real-time implementation and hardware evaluation.
+- Further investigation of generalisation under diverse channel conditions.
 
----
+## References
 
-## 📚 References
-- Q. Li et al., *DNN-based OTFS Channel Estimation*, IEEE CISP-BMEI 2022  
-- 3GPP Channel Models  
-- Deep Learning Optimization (RMSprop)
+1. Q. Li, Y. Gong, F. Meng, L. Han, and Z. Xu, "A Novel Channel Estimation Method Based on Deep Neural Network for OTFS System," Proceedings of the 15th International Congress on Image and Signal Processing, BioMedical Engineering and Informatics (CISP-BMEI), 2022.
 
----
+2. P. Raviteja, K. T. Phan, and Y. Hong, "Embedded Pilot-Aided Channel Estimation for OTFS in Delay-Doppler Channels," IEEE Transactions on Vehicular Technology, 2019.
 
-## 🚀 Future Scope
-- Real-time hardware implementation  
-- Adaptive α (learned scaling instead of fixed)  
-- Extension to MIMO-OTFS systems  
+3. Relevant 3GPP channel modelling references.
 
 ---
 
-## ⭐ If you like this project
-Give it a ⭐ and feel free to contribute!
+**Research Project | IIT Jodhpur | 2026**
